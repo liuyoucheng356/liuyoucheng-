@@ -2,182 +2,113 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>胡贝玲的圣诞跳跳乐 🎄</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>胡贝玲的圣诞跳跳乐🎄</title>
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  overflow:hidden;
+  margin:0;overflow:hidden;
   font-family:Arial,"Microsoft YaHei",sans-serif;
-  background:linear-gradient(#b90022,#e32636 55%,#145b35);
-  color:white;
-  touch-action:none;
+  color:white;touch-action:none;
+  background:linear-gradient(#b50027,#e52d43 60%,#145b35);
 }
-#game{
-  width:100vw;
-  height:100dvh;
-  position:relative;
-  overflow:hidden;
-}
+#game{width:100vw;height:100dvh;position:relative;overflow:hidden}
 #hud{
-  position:absolute;
-  top:18px;
-  left:0;
-  width:100%;
-  text-align:center;
-  z-index:10;
-  font-size:20px;
-  font-weight:bold;
-  text-shadow:0 2px 5px #600;
+  position:absolute;top:18px;width:100%;text-align:center;
+  z-index:10;font-size:20px;font-weight:bold;text-shadow:0 2px 5px #700;
 }
-#hint{
-  font-size:14px;
-  margin-top:8px;
-  font-weight:normal;
-}
-#world{
-  position:absolute;
-  width:100%;
-  height:100%;
-}
+#hint{font-size:14px;margin-top:8px}
+#world{position:absolute;width:100%;height:100%}
 .platform{
-  position:absolute;
-  width:76px;
-  height:20px;
-  background:linear-gradient(#54c878,#167c3c);
-  border:3px solid #eaffd8;
-  border-radius:12px;
-  box-shadow:0 5px 0 #075226;
+  position:absolute;width:76px;height:20px;
+  background:linear-gradient(#54d879,#167c3c);
+  border:3px solid #eaffd8;border-radius:12px;
+  box-shadow:0 5px #075226;
 }
-.platform::after{
-  content:"🎁";
-  position:absolute;
-  top:-19px;
-  left:25px;
-  font-size:22px;
+.platform:after{
+  content:"🎁";position:absolute;top:-22px;left:23px;font-size:22px;
 }
 #player{
-  position:absolute;
-  width:48px;
-  height:55px;
-  font-size:43px;
-  text-align:center;
-  line-height:55px;
-  z-index:5;
-  filter:drop-shadow(0 4px 3px #700);
+  position:absolute;width:48px;height:55px;
+  font-size:43px;line-height:55px;text-align:center;z-index:5;
 }
 #charge{
-  position:absolute;
-  bottom:35px;
-  left:15%;
-  width:70%;
-  height:15px;
-  border:2px solid white;
-  border-radius:20px;
-  overflow:hidden;
+  position:absolute;bottom:35px;left:15%;width:70%;height:16px;
+  border:2px solid white;border-radius:20px;overflow:hidden;
 }
-#chargeFill{
-  width:0%;
-  height:100%;
-  background:linear-gradient(90deg,#22cc55,#ffee44);
-}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#22cc55,#ffee44)}
 #overlay{
-  position:absolute;
-  inset:0;
-  background:#0009;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  z-index:20;
-  text-align:center;
+  position:absolute;inset:0;background:#0009;
+  display:flex;align-items:center;justify-content:center;
+  z-index:20;text-align:center;
 }
 .panel{
-  background:#9b1028;
-  border:3px solid #ffe6a1;
-  border-radius:22px;
-  padding:28px;
-  width:85%;
-  max-width:340px;
-  box-shadow:0 0 25px #ffdc8a;
+  background:#99132b;border:3px solid #ffe6a1;border-radius:22px;
+  padding:25px;width:85%;max-width:340px;box-shadow:0 0 25px #ffdc8a;
 }
 button{
-  background:#168341;
-  color:white;
-  border:2px solid #fff0b0;
-  border-radius:14px;
-  padding:12px 25px;
-  font-size:20px;
-  font-weight:bold;
-  margin-top:15px;
+  background:#168341;color:white;border:2px solid #fff0b0;
+  border-radius:14px;padding:12px 25px;font-size:20px;
+  font-weight:bold;margin-top:15px;
 }
 .hidden{display:none!important}
 .snow{
-  position:absolute;
-  top:-20px;
-  color:white;
-  opacity:.8;
-  animation:fall linear infinite;
-  pointer-events:none;
+  position:absolute;top:-20px;color:white;opacity:.8;
+  animation:fall linear infinite;pointer-events:none;
 }
-@keyframes fall{
-  to{transform:translateY(110vh) rotate(360deg)}
+.heart{
+  position:absolute;bottom:-30px;font-size:25px;
+  animation:heartUp 3s linear forwards;pointer-events:none;
 }
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes heartUp{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
 </style>
 </head>
 <body>
 <div id="game">
   <div id="hud">
     🎄 胡贝玲的圣诞跳跳乐 🎄
-    <div>分数：<span id="score">0</span>　
-    连击：<span id="combo">0</span></div>
-    <div id="hint">按住屏幕蓄力，松开跳跃！</div>
+    <div>分数：<span id="score">0</span>　连击：<span id="combo">0</span></div>
+    <div id="hint">按住蓄力，松开跳跃！</div>
   </div>
 
   <div id="world"></div>
   <div id="player">🎅</div>
-
-  <div id="charge"><div id="chargeFill"></div></div>
+  <div id="charge"><div id="fill"></div></div>
 
   <div id="overlay">
-    <div class="panel">
+    <div class="panel" id="panel">
       <h1>🎄 圣诞跳跳乐 🎄</h1>
-      <p>送给胡贝玲的圣诞小游戏</p>
+      <p>送给胡贝玲的圣诞小游戏 ❤️</p>
       <p>按住蓄力，松开跳跃！</p>
-      <p>踩中平台中心可以获得额外奖励，连续中心命中会触发连击！</p>
-      <button id="startBtn">开始游戏 ❤️</button>
+      <p>中心命中有额外奖励，连续中心命中会触发连击！</p>
+      <button id="start">开始游戏</button>
     </div>
   </div>
 </div>
 
 <script>
-const game=document.getElementById("game");
 const world=document.getElementById("world");
 const player=document.getElementById("player");
 const scoreEl=document.getElementById("score");
 const comboEl=document.getElementById("combo");
-const chargeFill=document.getElementById("chargeFill");
+const hint=document.getElementById("hint");
+const fill=document.getElementById("fill");
 const overlay=document.getElementById("overlay");
-const startBtn=document.getElementById("startBtn");
+const panel=document.getElementById("panel");
 
 let platforms=[];
-let score=0;
-let combo=0;
-let charging=false;
-let charge=0;
-let running=false;
-let gameOver=false;
-
-let playerX=0;
-let playerY=0;
-let velocityX=0;
-let velocityY=0;
-let cameraY=0;
+let score=0,combo=0,landings=0;
+let px=0,py=0,vx=0,vy=0,camera=0;
+let charge=0,charging=false;
+let running=false,paused=false;
 let lastPlatform=null;
-let animationFrame=null;
+let easterEggShown=false;
+let frame=0;
 
-const gravity=0.42;
-const maxCharge=100;
+const gravity=0.38;
+const playerH=55;
+const playerW=48;
 
 function createPlatform(x,y){
   const el=document.createElement("div");
@@ -191,105 +122,69 @@ function createPlatform(x,y){
 
 function drawPlatform(p){
   p.el.style.left=p.x+"px";
-  p.el.style.top=(p.y-cameraY)+"px";
+  p.el.style.top=(p.y-camera)+"px";
 }
 
 function drawPlayer(){
-  player.style.left=playerX+"px";
-  player.style.top=(playerY-cameraY)+"px";
+  player.style.left=px+"px";
+  player.style.top=(py-camera)+"px";
 }
 
-function updateCamera(){
-  const target=window.innerHeight*0.48;
-  if(playerY-cameraY<target){
-    cameraY=playerY-target;
-  }
-  platforms.forEach(drawPlatform);
-  drawPlayer();
-}
-
-function resetGame(){
-  cancelAnimationFrame(animationFrame);
+function reset(){
   world.innerHTML="";
   platforms=[];
-  score=0;
-  combo=0;
-  cameraY=0;
-  charge=0;
-  charging=false;
-  gameOver=false;
+  score=0;combo=0;landings=0;
+  camera=0;charge=0;
+  charging=false;paused=false;
+  easterEggShown=false;
+  vx=0;vy=0;
   running=true;
-  scoreEl.textContent=score;
-  comboEl.textContent=combo;
-  chargeFill.style.width="0%";
 
-  const w=window.innerWidth;
-  const h=window.innerHeight;
+  scoreEl.textContent=0;
+  comboEl.textContent=0;
+  fill.style.width="0%";
+  hint.textContent="按住蓄力，松开跳跃！";
 
+  const w=innerWidth,h=innerHeight;
   const first=createPlatform(w/2-38,h-150);
   lastPlatform=first;
-  playerX=first.x+14;
-  playerY=first.y-55;
+  px=first.x+14;
+  py=first.y-playerH;
 
-  for(let i=1;i<12;i++){
-    const prev=platforms[platforms.length-1];
-    const x=Math.max(10,Math.min(w-86,prev.x+(Math.random()-.5)*180));
-    const y=prev.y-100-Math.random()*45;
-    createPlatform(x,y);
+  // 开局先准备足够多的平台
+  let prev=first;
+  for(let i=0;i<15;i++){
+    prev=createNextPlatform(prev);
   }
 
   drawPlayer();
   overlay.classList.add("hidden");
-  animationFrame=requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 
-function loop(){
-  if(!running)return;
-
-  if(velocityY!==0){
-    velocityY+=gravity;
-    playerY+=velocityY;
-    playerX+=velocityX;
-    playerX=Math.max(0,Math.min(window.innerWidth-48,playerX));
-
-    if(velocityY>0){
-      for(const p of platforms){
-        const playerBottom=playerY+55;
-        const previousBottom=playerBottom-velocityY;
-        const overlap=playerX+40>p.x && playerX+8<p.x+p.width;
-
-        if(overlap && previousBottom<=p.y && playerBottom>=p.y){
-          landOn(p);
-          break;
-        }
-      }
-    }
-  }
-
-  if(playerY-cameraY>window.innerHeight+100){
-    endGame();
-    return;
-  }
-
-  updateCamera();
-  createMorePlatforms();
-
-  animationFrame=requestAnimationFrame(loop);
+function createNextPlatform(prev){
+  const w=innerWidth;
+  // 横向间距限制，保证正常蓄力跳跃可以够到
+  let dx=(Math.random()-.5)*150;
+  let x=Math.max(5,Math.min(w-81,prev.x+dx));
+  let y=prev.y-(95+Math.random()*22);
+  return createPlatform(x,y);
 }
 
-function createMorePlatforms(){
-  const highest=Math.min(...platforms.map(p=>p.y));
-  if(highest-cameraY> -100){
-    const w=window.innerWidth;
-    for(let i=0;i<5;i++){
-      const prev=platforms[platforms.length-1];
-      const x=Math.max(10,Math.min(w-86,prev.x+(Math.random()-.5)*190));
-      createPlatform(x,prev.y-100-Math.random()*50);
-    }
+function spawnPlatforms(){
+  if(platforms.length===0)return;
+
+  // 找到世界坐标中最高的平台
+  let highest=platforms.reduce((a,b)=>a.y<b.y?a:b);
+
+  // 最高平台接近画面上方时，自动继续生成新平台
+  while(highest.y-camera>-280){
+    highest=createNextPlatform(highest);
   }
 
+  // 删除已经掉到屏幕下方的平台，避免越来越卡
   platforms=platforms.filter(p=>{
-    if(p.y-cameraY>window.innerHeight+120){
+    if(p.y-camera>innerHeight+150){
       p.el.remove();
       return false;
     }
@@ -297,93 +192,163 @@ function createMorePlatforms(){
   });
 }
 
-function landOn(p){
-  velocityY=0;
-  velocityX=0;
-  playerY=p.y-55;
-  lastPlatform=p;
+function updateCamera(){
+  const target=innerHeight*0.45;
+  if(py-camera<target){
+    camera=py-target;
+  }
+  platforms.forEach(drawPlatform);
+  drawPlayer();
+}
 
-  const playerCenter=playerX+24;
+function landOn(p){
+  vy=0;vx=0;
+  py=p.y-playerH;
+  lastPlatform=p;
+  landings++;
+
+  const playerCenter=px+playerW/2;
   const platformCenter=p.x+p.width/2;
-  const distance=Math.abs(playerCenter-platformCenter);
-  const centerHit=distance<13;
+  const centerHit=Math.abs(playerCenter-platformCenter)<13;
 
   score+=1;
 
   if(centerHit){
     combo++;
     score+=combo+1;
-    showHint("🎯 中心命中！连击 x"+combo+"！");
+    hint.textContent="🎯 中心命中！连击 x"+combo+"！";
   }else{
     combo=0;
-    showHint("🎁 落地成功！");
+    hint.textContent="🎁 落地成功！";
   }
 
   scoreEl.textContent=score;
   comboEl.textContent=combo;
+
+  // 第20次成功落地触发圣诞彩蛋
+  if(landings===20&&!easterEggShown){
+    easterEggShown=true;
+    showEasterEgg();
+  }
 }
 
-function showHint(text){
-  document.getElementById("hint").textContent=text;
+function showEasterEgg(){
+  paused=true;
+  overlay.classList.remove("hidden");
+  panel.innerHTML=`
+    <h1>🎄 圣诞惊喜 🎄</h1>
+    <div style="font-size:45px">🎅🎁❤️🎁🎅</div>
+    <h2>圣诞快乐，胡贝玲！</h2>
+    <p>你是我最特别的圣诞礼物 ❤️</p>
+    <p>✨ 圣诞彩蛋已解锁 ✨</p>
+    <button id="continue">继续无限跳！</button>
+  `;
+
+  for(let i=0;i<20;i++){
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.textContent=["❤️","💚","🎄","✨"][i%4];
+    heart.style.left=Math.random()*100+"%";
+    heart.style.animationDelay=Math.random()*2+"s";
+    game.appendChild(heart);
+    setTimeout(()=>heart.remove(),5000);
+  }
+
+  document.getElementById("continue").onclick=()=>{
+    overlay.classList.add("hidden");
+    paused=false;
+    requestAnimationFrame(loop);
+  };
 }
 
-function jump(){
-  if(!running || gameOver || velocityY!==0)return;
+function loop(){
+  if(!running||paused)return;
 
-  const power=6+charge/100*11;
-  velocityY=-power;
-  velocityX=(Math.random()-.5)*2.2;
-  charge=0;
-  chargeFill.style.width="0%";
+  if(vy!==0){
+    const oldBottom=py+playerH;
+    vy+=gravity;
+    py+=vy;
+    px+=vx;
+    px=Math.max(0,Math.min(innerWidth-playerW,px));
+
+    if(vy>0){
+      const newBottom=py+playerH;
+      for(const p of platforms){
+        const overlap=px+playerW-5>p.x&&px+5<p.x+p.width;
+        if(overlap&&oldBottom<=p.y&&newBottom>=p.y){
+          landOn(p);
+          break;
+        }
+      }
+    }
+  }
+
+  // 落到屏幕下方，游戏结束
+  if(py-camera>innerHeight+100){
+    endGame();
+    return;
+  }
+
+  updateCamera();
+  spawnPlatforms();
+  requestAnimationFrame(loop);
 }
 
 function startCharge(){
-  if(!running || gameOver || velocityY!==0)return;
+  if(!running||paused||vy!==0||charging)return;
   charging=true;
   charge=0;
 }
 
-function updateCharge(){
+function chargeLoop(){
   if(charging){
-    charge=Math.min(maxCharge,charge+1.3);
-    chargeFill.style.width=charge+"%";
+    charge=Math.min(100,charge+1.1);
+    fill.style.width=charge+"%";
   }
-  requestAnimationFrame(updateCharge);
+  requestAnimationFrame(chargeLoop);
 }
 
-function endCharge(){
+function releaseCharge(){
   if(!charging)return;
   charging=false;
-  jump();
+
+  // 蓄力越久，跳得越高
+  const power=7+charge/100*10.5;
+  vy=-power;
+
+  // 轻微左右移动，避免每次都完全垂直
+  vx=(Math.random()-.5)*1.2;
+
+  charge=0;
+  fill.style.width="0%";
 }
 
 function endGame(){
   running=false;
-  gameOver=true;
   overlay.classList.remove("hidden");
-  overlay.querySelector(".panel").innerHTML=`
+  panel.innerHTML=`
     <h1>🎄 游戏结束 🎄</h1>
     <p>最终得分：${score}</p>
     <p>圣诞快乐，胡贝玲！❤️</p>
-    <button id="restartBtn">再玩一次</button>
+    <button id="restart">再玩一次</button>
   `;
-  document.getElementById("restartBtn").onclick=resetGame;
+  document.getElementById("restart").onclick=reset;
 }
 
-game.addEventListener("pointerdown",e=>{
-  if(!running)return;
+document.getElementById("start").onclick=reset;
+
+document.getElementById("game").addEventListener("pointerdown",e=>{
+  if(!running||paused)return;
   e.preventDefault();
   startCharge();
 });
 
-game.addEventListener("pointerup",e=>{
+document.getElementById("game").addEventListener("pointerup",e=>{
   e.preventDefault();
-  endCharge();
+  releaseCharge();
 });
 
-game.addEventListener("pointercancel",endCharge);
-
-startBtn.onclick=resetGame;
+document.getElementById("game").addEventListener("pointercancel",releaseCharge);
 
 for(let i=0;i<30;i++){
   const snow=document.createElement("div");
@@ -393,11 +358,10 @@ for(let i=0;i<30;i++){
   snow.style.animationDuration=(4+Math.random()*7)+"s";
   snow.style.animationDelay=(-Math.random()*10)+"s";
   snow.style.fontSize=(10+Math.random()*20)+"px";
-  game.appendChild(snow);
+  document.getElementById("game").appendChild(snow);
 }
 
-updateCharge();
+chargeLoop();
 </script>
-</div>
 </body>
 </html>
