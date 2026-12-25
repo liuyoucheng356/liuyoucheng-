@@ -1,1 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的个人主页</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  color: #f5f5f5;
+  background: linear-gradient(135deg, #101828, #273c75, #41295a);
+  min-height: 100vh;
+}
+.container {
+  max-width: 760px;
+  margin: auto;
+  padding: 70px 22px;
+}
+.card {
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 24px;
+  padding: 35px;
+  backdrop-filter: blur(12px);
+}
+.avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7c5cff, #00d4ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  margin-bottom: 25px;
+}
+h1 { font-size: 34px; margin: 0 0 12px; }
+.intro { color: #cbd5e1; line-height: 1.8; }
+h2 { margin-top: 35px; font-size: 21px; }
+.tag {
+  display: inline-block;
+  background: #ffffff18;
+  padding: 9px 15px;
+  border-radius: 20px;
+  margin: 5px;
+  font-size: 14px;
+}
+.project {
+  background: #ffffff12;
+  border-radius: 14px;
+  padding: 18px;
+  margin-top: 12px;
+}
+footer {
+  text-align: center;
+  color: #aab4ca;
+  margin-top: 28px;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="avatar">👋</div>
+    <h1>你好，我是网站主人</h1>
+    <p class="intro">
+      欢迎来到我的个人主页！<br>
+      我正在学习 GitHub、探索 AI 和有趣的技术。<br>
+      这是我亲手创建的第一个个人网站。
+    </p>
 
+    <h2>关于我</h2>
+    <p class="intro">
+      一个喜欢探索新事物的人。<br>
+      正在从零开始学习，记录自己的成长。
+    </p>
+
+    <h2>我的兴趣</h2>
+    <span class="tag">人工智能 AI</span>
+    <span class="tag">科技</span>
+    <span class="tag">开源项目</span>
+    <span class="tag">探索新事物</span>
+
+    <h2>我的项目</h2>
+    <div class="project">
+      <strong>我的第一个个人网站</strong>
+      <p class="intro">使用 HTML 和 CSS 制作，托管在 GitHub。</p>
+    </div>
+    <div class="project">
+      <strong>未来计划</strong>
+      <p class="intro">学习更多技术，制作有趣的 AI 工具。</p>
+    </div>
+  </div>
+  <footer>© 2026 我的个人主页 · 用热爱探索世界</footer>
+</div>
+</body>
+</html>
