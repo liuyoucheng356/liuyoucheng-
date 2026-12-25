@@ -2,99 +2,298 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>我的个人主页</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>胡贝玲的圣诞跳一跳</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, "Microsoft YaHei", sans-serif;
-  color: #f5f5f5;
-  background: linear-gradient(135deg, #101828, #273c75, #41295a);
-  min-height: 100vh;
-}
-.container {
-  max-width: 760px;
-  margin: auto;
-  padding: 70px 22px;
-}
-.card {
-  background: rgba(255,255,255,0.09);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 24px;
-  padding: 35px;
-  backdrop-filter: blur(12px);
-}
-.avatar {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #7c5cff, #00d4ff);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 38px;
-  margin-bottom: 25px;
-}
-h1 { font-size: 34px; margin: 0 0 12px; }
-.intro { color: #cbd5e1; line-height: 1.8; }
-h2 { margin-top: 35px; font-size: 21px; }
-.tag {
-  display: inline-block;
-  background: #ffffff18;
-  padding: 9px 15px;
-  border-radius: 20px;
-  margin: 5px;
-  font-size: 14px;
-}
-.project {
-  background: #ffffff12;
-  border-radius: 14px;
-  padding: 18px;
-  margin-top: 12px;
-}
-footer {
-  text-align: center;
-  color: #aab4ca;
-  margin-top: 28px;
-  font-size: 13px;
-}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#10402f}
+canvas{width:100%;height:100%;display:block}
+#hud{position:fixed;top:16px;left:0;width:100%;text-align:center;color:#fff4cf;pointer-events:none;text-shadow:0 2px 4px #09251b}
+h1{font-size:25px;margin:0}
+.score{font-size:34px;font-weight:900;margin-top:5px}
+.tip{position:fixed;bottom:24px;left:0;width:100%;text-align:center;color:#fff4cf;font-size:14px;pointer-events:none}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,350px);background:#103b2c;border:2px solid #eac66f;border-radius:20px;padding:24px;text-align:center;color:#fff4d2;box-shadow:0 12px 35px #0006}
+.panel h2{color:#f7d47d;margin:0 0 10px}
+.panel p{line-height:1.65}
+button{background:#c52e39;color:white;border:0;border-radius:28px;padding:13px 26px;font-size:17px;font-weight:bold;box-shadow:0 4px #81212a}
+.hide{display:none}
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="card">
-    <div class="avatar">👋</div>
-    <h1>你好，我是网站主人</h1>
-    <p class="intro">
-      欢迎来到我的个人主页！<br>
-      我正在学习 GitHub、探索 AI 和有趣的技术。<br>
-      这是我亲手创建的第一个个人网站。
-    </p>
 
-    <h2>关于我</h2>
-    <p class="intro">
-      一个喜欢探索新事物的人。<br>
-      正在从零开始学习，记录自己的成长。
-    </p>
+<canvas id="c"></canvas>
 
-    <h2>我的兴趣</h2>
-    <span class="tag">人工智能 AI</span>
-    <span class="tag">科技</span>
-    <span class="tag">开源项目</span>
-    <span class="tag">探索新事物</span>
-
-    <h2>我的项目</h2>
-    <div class="project">
-      <strong>我的第一个个人网站</strong>
-      <p class="intro">使用 HTML 和 CSS 制作，托管在 GitHub。</p>
-    </div>
-    <div class="project">
-      <strong>未来计划</strong>
-      <p class="intro">学习更多技术，制作有趣的 AI 工具。</p>
-    </div>
-  </div>
-  <footer>© 2026 我的个人主页 · 用热爱探索世界</footer>
+<div id="hud">
+<h1>🎄 圣诞跳一跳 🎄</h1>
+<div class="score" id="score">0</div>
 </div>
+
+<div class="tip" id="tip">按住蓄力，松开跳到下一个平台</div>
+
+<div class="panel" id="start">
+<h2>圣诞小冒险 🎁</h2>
+<p>按住蓄力，松开起跳！<br>稳稳落在下一个圣诞平台上。</p>
+<button id="go">开始游戏</button>
+</div>
+
+<div class="panel hide" id="end">
+<h2>掉进雪堆啦！☃️</h2>
+<p id="result">得分：0</p>
+<button id="again">再玩一次</button>
+</div>
+
+<script>
+const c=document.getElementById('c');
+const g=c.getContext('2d');
+const scoreBox=document.getElementById('score');
+const tip=document.getElementById('tip');
+
+let W,H,D,platforms,player,score,charge,charging,running,cameraY,target;
+
+function size(){
+ D=devicePixelRatio||1;
+ W=innerWidth;
+ H=innerHeight;
+ c.width=W*D;
+ c.height=H*D;
+ g.setTransform(D,0,0,D,0,0);
+ if(!running)paint();
+}
+
+function fresh(){
+ score=0;
+ charge=0;
+ charging=false;
+ running=true;
+ cameraY=0;
+ platforms=[];
+ let startX=W*.35;
+ let startY=H*.70;
+
+ platforms.push({x:startX,y:startY,w:86,h:24,type:0});
+
+ player={
+  x:startX,
+  y:startY-20,
+  vx:0,
+  vy:0,
+  ground:true
+ };
+
+ for(let i=1;i<7;i++){
+  platforms.push({
+   x:startX+i*(W*.22),
+   y:startY-i*H*.085,
+   w:68,
+   h:22,
+   type:i%3+1
+  });
+ }
+
+ target=1;
+
+ document.getElementById('start').classList.add('hide');
+ document.getElementById('end').classList.add('hide');
+
+ scoreBox.textContent='0';
+ tip.textContent='按住蓄力，松开跳到下一个平台';
+
+ requestAnimationFrame(tick);
+}
+
+function bg(){
+ let grad=g.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,'#0c3829');
+ grad.addColorStop(1,'#236345');
+ g.fillStyle=grad;
+ g.fillRect(0,0,W,H);
+
+ for(let i=0;i<65;i++){
+  let x=(i*71)%W;
+  let y=(i*113+Date.now()*.025)%H;
+  g.fillStyle='#ffffff88';
+  g.beginPath();
+  g.arc(x,y,1.5,0,6.28);
+  g.fill();
+ }
+
+ g.strokeStyle='#b52e38';
+ g.lineWidth=12;
+ g.beginPath();
+ g.moveTo(0,36);
+ g.quadraticCurveTo(W/2,88,W,30);
+ g.stroke();
+
+ g.strokeStyle='#28734a';
+ g.lineWidth=6;
+ g.stroke();
+
+ for(let i=0;i<8;i++){
+  let x=i*W/7;
+  g.fillStyle=i%2?'#e9c46a':'#c8343c';
+  g.beginPath();
+  g.arc(x,45+Math.sin(i)*15,5,0,6.28);
+  g.fill();
+ }
+}
+
+function platform(p){
+ let y=p.y-cameraY;
+ let colors=['#b82d38','#287348','#c43a40','#3c8051'];
+
+ g.fillStyle=colors[p.type];
+ g.beginPath();
+ g.roundRect(p.x-p.w/2,y-p.h/2,p.w,p.h,7);
+ g.fill();
+
+ g.strokeStyle='#f3d58a';
+ g.lineWidth=2;
+ g.stroke();
+
+ g.font='21px serif';
+ g.textAlign='center';
+
+ if(p.type===1)g.fillText('🎄',p.x,y+7);
+ else if(p.type===2)g.fillText('🎁',p.x,y+7);
+ else if(p.type===3)g.fillText('🔔',p.x,y+7);
+ else g.fillText('🎀',p.x,y+7);
+}
+
+function hero(){
+ let y=player.y-cameraY;
+
+ g.fillStyle='#f8e6c4';
+ g.beginPath();
+ g.arc(player.x,y,16,0,6.28);
+ g.fill();
+
+ g.strokeStyle='#c62f3a';
+ g.lineWidth=4;
+ g.stroke();
+
+ g.fillStyle='#c62f3a';
+ g.beginPath();
+ g.moveTo(player.x-15,y-7);
+ g.lineTo(player.x,y-28);
+ g.lineTo(player.x+15,y-7);
+ g.closePath();
+ g.fill();
+
+ g.fillStyle='#214a32';
+ g.beginPath();
+ g.arc(player.x-5,y-1,2.5,0,6.28);
+ g.arc(player.x+5,y-1,2.5,0,6.28);
+ g.fill();
+}
+
+function paint(){
+ bg();
+ if(platforms)platforms.forEach(platform);
+ if(player)hero();
+}
+
+function launch(){
+ if(!running||!player.ground)return;
+
+ target=score+1;
+
+ if(!platforms[target]){
+  let last=platforms[platforms.length-1];
+  platforms.push({
+   x:Math.max(60,Math.min(W-60,last.x+(Math.random()>.5?1:-1)*(W*.2))),
+   y:last.y-H*.08,
+   w:68,
+   h:22,
+   type:1+Math.floor(Math.random()*3)
+  });
+ }
+
+ let p=platforms[target];
+ let dx=p.x-player.x;
+ let dy=p.y-player.y;
+ let flight=36+charge*18;
+
+ player.vx=dx/flight;
+ player.vy=(dy-.5*.48*flight*flight)/flight;
+ player.ground=false;
+ charging=false;
+ charge=0;
+}
+
+function tick(){
+ if(!running)return;
+
+ if(charging)charge=Math.min(charge+.014,1);
+
+ if(!player.ground){
+  let oldY=player.y;
+
+  player.x+=player.vx;
+  player.y+=player.vy;
+  player.vy+=.48;
+
+  let p=platforms[target];
+
+  if(player.vy>0&&
+     oldY+16<=p.y-p.h/2&&
+     player.y+16>=p.y-p.h/2&&
+     player.x>p.x-p.w/2-8&&
+     player.x<p.x+p.w/2+8){
+
+   player.y=p.y-16;
+   player.ground=true;
+   score++;
+   scoreBox.textContent=score;
+
+   tip.textContent=score%5===0?
+   '🎁 圣诞连跳！继续加油':
+   '按住蓄力，跳向下一个平台';
+  }
+
+  if(player.y-cameraY>H+40||
+     player.x<-25||
+     player.x>W+25){
+
+   running=false;
+   document.getElementById('end').classList.remove('hide');
+   document.getElementById('result').textContent=
+   '你跳了 '+score+' 分！再挑战一次吧 🎄';
+  }
+
+  if(player.y-cameraY<H*.42){
+   cameraY-=H*.42-(player.y-cameraY);
+  }
+ }
+
+ paint();
+
+ if(running)requestAnimationFrame(tick);
+}
+
+c.addEventListener('pointerdown',e=>{
+ if(running&&player.ground){
+  e.preventDefault();
+  charging=true;
+  charge=0;
+ }
+});
+
+c.addEventListener('pointerup',e=>{
+ if(charging)launch();
+});
+
+c.addEventListener('pointercancel',()=>{
+ if(charging)launch();
+});
+
+document.getElementById('go').onclick=fresh;
+document.getElementById('again').onclick=fresh;
+
+addEventListener('resize',size);
+
+size();
+paint();
+
+</script>
 </body>
 </html>
