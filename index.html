@@ -2,298 +2,402 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>胡贝玲的圣诞跳一跳</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>胡贝玲的圣诞跳跳乐 🎄</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;touch-action:none;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#10402f}
-canvas{width:100%;height:100%;display:block}
-#hud{position:fixed;top:16px;left:0;width:100%;text-align:center;color:#fff4cf;pointer-events:none;text-shadow:0 2px 4px #09251b}
-h1{font-size:25px;margin:0}
-.score{font-size:34px;font-weight:900;margin-top:5px}
-.tip{position:fixed;bottom:24px;left:0;width:100%;text-align:center;color:#fff4cf;font-size:14px;pointer-events:none}
-.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,350px);background:#103b2c;border:2px solid #eac66f;border-radius:20px;padding:24px;text-align:center;color:#fff4d2;box-shadow:0 12px 35px #0006}
-.panel h2{color:#f7d47d;margin:0 0 10px}
-.panel p{line-height:1.65}
-button{background:#c52e39;color:white;border:0;border-radius:28px;padding:13px 26px;font-size:17px;font-weight:bold;box-shadow:0 4px #81212a}
-.hide{display:none}
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:linear-gradient(#b90022,#e32636 55%,#145b35);
+  color:white;
+  touch-action:none;
+}
+#game{
+  width:100vw;
+  height:100dvh;
+  position:relative;
+  overflow:hidden;
+}
+#hud{
+  position:absolute;
+  top:18px;
+  left:0;
+  width:100%;
+  text-align:center;
+  z-index:10;
+  font-size:20px;
+  font-weight:bold;
+  text-shadow:0 2px 5px #600;
+}
+#hint{
+  font-size:14px;
+  margin-top:8px;
+  font-weight:normal;
+}
+#world{
+  position:absolute;
+  width:100%;
+  height:100%;
+}
+.platform{
+  position:absolute;
+  width:76px;
+  height:20px;
+  background:linear-gradient(#54c878,#167c3c);
+  border:3px solid #eaffd8;
+  border-radius:12px;
+  box-shadow:0 5px 0 #075226;
+}
+.platform::after{
+  content:"🎁";
+  position:absolute;
+  top:-19px;
+  left:25px;
+  font-size:22px;
+}
+#player{
+  position:absolute;
+  width:48px;
+  height:55px;
+  font-size:43px;
+  text-align:center;
+  line-height:55px;
+  z-index:5;
+  filter:drop-shadow(0 4px 3px #700);
+}
+#charge{
+  position:absolute;
+  bottom:35px;
+  left:15%;
+  width:70%;
+  height:15px;
+  border:2px solid white;
+  border-radius:20px;
+  overflow:hidden;
+}
+#chargeFill{
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,#22cc55,#ffee44);
+}
+#overlay{
+  position:absolute;
+  inset:0;
+  background:#0009;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:20;
+  text-align:center;
+}
+.panel{
+  background:#9b1028;
+  border:3px solid #ffe6a1;
+  border-radius:22px;
+  padding:28px;
+  width:85%;
+  max-width:340px;
+  box-shadow:0 0 25px #ffdc8a;
+}
+button{
+  background:#168341;
+  color:white;
+  border:2px solid #fff0b0;
+  border-radius:14px;
+  padding:12px 25px;
+  font-size:20px;
+  font-weight:bold;
+  margin-top:15px;
+}
+.hidden{display:none!important}
+.snow{
+  position:absolute;
+  top:-20px;
+  color:white;
+  opacity:.8;
+  animation:fall linear infinite;
+  pointer-events:none;
+}
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(360deg)}
+}
 </style>
 </head>
 <body>
+<div id="game">
+  <div id="hud">
+    🎄 胡贝玲的圣诞跳跳乐 🎄
+    <div>分数：<span id="score">0</span>　
+    连击：<span id="combo">0</span></div>
+    <div id="hint">按住屏幕蓄力，松开跳跃！</div>
+  </div>
 
-<canvas id="c"></canvas>
+  <div id="world"></div>
+  <div id="player">🎅</div>
 
-<div id="hud">
-<h1>🎄 圣诞跳一跳 🎄</h1>
-<div class="score" id="score">0</div>
-</div>
+  <div id="charge"><div id="chargeFill"></div></div>
 
-<div class="tip" id="tip">按住蓄力，松开跳到下一个平台</div>
-
-<div class="panel" id="start">
-<h2>圣诞小冒险 🎁</h2>
-<p>按住蓄力，松开起跳！<br>稳稳落在下一个圣诞平台上。</p>
-<button id="go">开始游戏</button>
-</div>
-
-<div class="panel hide" id="end">
-<h2>掉进雪堆啦！☃️</h2>
-<p id="result">得分：0</p>
-<button id="again">再玩一次</button>
+  <div id="overlay">
+    <div class="panel">
+      <h1>🎄 圣诞跳跳乐 🎄</h1>
+      <p>送给胡贝玲的圣诞小游戏</p>
+      <p>按住蓄力，松开跳跃！</p>
+      <p>踩中平台中心可以获得额外奖励，连续中心命中会触发连击！</p>
+      <button id="startBtn">开始游戏 ❤️</button>
+    </div>
+  </div>
 </div>
 
 <script>
-const c=document.getElementById('c');
-const g=c.getContext('2d');
-const scoreBox=document.getElementById('score');
-const tip=document.getElementById('tip');
+const game=document.getElementById("game");
+const world=document.getElementById("world");
+const player=document.getElementById("player");
+const scoreEl=document.getElementById("score");
+const comboEl=document.getElementById("combo");
+const chargeFill=document.getElementById("chargeFill");
+const overlay=document.getElementById("overlay");
+const startBtn=document.getElementById("startBtn");
 
-let W,H,D,platforms,player,score,charge,charging,running,cameraY,target;
+let platforms=[];
+let score=0;
+let combo=0;
+let charging=false;
+let charge=0;
+let running=false;
+let gameOver=false;
 
-function size(){
- D=devicePixelRatio||1;
- W=innerWidth;
- H=innerHeight;
- c.width=W*D;
- c.height=H*D;
- g.setTransform(D,0,0,D,0,0);
- if(!running)paint();
+let playerX=0;
+let playerY=0;
+let velocityX=0;
+let velocityY=0;
+let cameraY=0;
+let lastPlatform=null;
+let animationFrame=null;
+
+const gravity=0.42;
+const maxCharge=100;
+
+function createPlatform(x,y){
+  const el=document.createElement("div");
+  el.className="platform";
+  world.appendChild(el);
+  const p={x,y,el,width:76,height:20};
+  platforms.push(p);
+  drawPlatform(p);
+  return p;
 }
 
-function fresh(){
- score=0;
- charge=0;
- charging=false;
- running=true;
- cameraY=0;
- platforms=[];
- let startX=W*.35;
- let startY=H*.70;
+function drawPlatform(p){
+  p.el.style.left=p.x+"px";
+  p.el.style.top=(p.y-cameraY)+"px";
+}
 
- platforms.push({x:startX,y:startY,w:86,h:24,type:0});
+function drawPlayer(){
+  player.style.left=playerX+"px";
+  player.style.top=(playerY-cameraY)+"px";
+}
 
- player={
-  x:startX,
-  y:startY-20,
-  vx:0,
-  vy:0,
-  ground:true
- };
+function updateCamera(){
+  const target=window.innerHeight*0.48;
+  if(playerY-cameraY<target){
+    cameraY=playerY-target;
+  }
+  platforms.forEach(drawPlatform);
+  drawPlayer();
+}
 
- for(let i=1;i<7;i++){
-  platforms.push({
-   x:startX+i*(W*.22),
-   y:startY-i*H*.085,
-   w:68,
-   h:22,
-   type:i%3+1
+function resetGame(){
+  cancelAnimationFrame(animationFrame);
+  world.innerHTML="";
+  platforms=[];
+  score=0;
+  combo=0;
+  cameraY=0;
+  charge=0;
+  charging=false;
+  gameOver=false;
+  running=true;
+  scoreEl.textContent=score;
+  comboEl.textContent=combo;
+  chargeFill.style.width="0%";
+
+  const w=window.innerWidth;
+  const h=window.innerHeight;
+
+  const first=createPlatform(w/2-38,h-150);
+  lastPlatform=first;
+  playerX=first.x+14;
+  playerY=first.y-55;
+
+  for(let i=1;i<12;i++){
+    const prev=platforms[platforms.length-1];
+    const x=Math.max(10,Math.min(w-86,prev.x+(Math.random()-.5)*180));
+    const y=prev.y-100-Math.random()*45;
+    createPlatform(x,y);
+  }
+
+  drawPlayer();
+  overlay.classList.add("hidden");
+  animationFrame=requestAnimationFrame(loop);
+}
+
+function loop(){
+  if(!running)return;
+
+  if(velocityY!==0){
+    velocityY+=gravity;
+    playerY+=velocityY;
+    playerX+=velocityX;
+    playerX=Math.max(0,Math.min(window.innerWidth-48,playerX));
+
+    if(velocityY>0){
+      for(const p of platforms){
+        const playerBottom=playerY+55;
+        const previousBottom=playerBottom-velocityY;
+        const overlap=playerX+40>p.x && playerX+8<p.x+p.width;
+
+        if(overlap && previousBottom<=p.y && playerBottom>=p.y){
+          landOn(p);
+          break;
+        }
+      }
+    }
+  }
+
+  if(playerY-cameraY>window.innerHeight+100){
+    endGame();
+    return;
+  }
+
+  updateCamera();
+  createMorePlatforms();
+
+  animationFrame=requestAnimationFrame(loop);
+}
+
+function createMorePlatforms(){
+  const highest=Math.min(...platforms.map(p=>p.y));
+  if(highest-cameraY> -100){
+    const w=window.innerWidth;
+    for(let i=0;i<5;i++){
+      const prev=platforms[platforms.length-1];
+      const x=Math.max(10,Math.min(w-86,prev.x+(Math.random()-.5)*190));
+      createPlatform(x,prev.y-100-Math.random()*50);
+    }
+  }
+
+  platforms=platforms.filter(p=>{
+    if(p.y-cameraY>window.innerHeight+120){
+      p.el.remove();
+      return false;
+    }
+    return true;
   });
- }
-
- target=1;
-
- document.getElementById('start').classList.add('hide');
- document.getElementById('end').classList.add('hide');
-
- scoreBox.textContent='0';
- tip.textContent='按住蓄力，松开跳到下一个平台';
-
- requestAnimationFrame(tick);
 }
 
-function bg(){
- let grad=g.createLinearGradient(0,0,0,H);
- grad.addColorStop(0,'#0c3829');
- grad.addColorStop(1,'#236345');
- g.fillStyle=grad;
- g.fillRect(0,0,W,H);
+function landOn(p){
+  velocityY=0;
+  velocityX=0;
+  playerY=p.y-55;
+  lastPlatform=p;
 
- for(let i=0;i<65;i++){
-  let x=(i*71)%W;
-  let y=(i*113+Date.now()*.025)%H;
-  g.fillStyle='#ffffff88';
-  g.beginPath();
-  g.arc(x,y,1.5,0,6.28);
-  g.fill();
- }
+  const playerCenter=playerX+24;
+  const platformCenter=p.x+p.width/2;
+  const distance=Math.abs(playerCenter-platformCenter);
+  const centerHit=distance<13;
 
- g.strokeStyle='#b52e38';
- g.lineWidth=12;
- g.beginPath();
- g.moveTo(0,36);
- g.quadraticCurveTo(W/2,88,W,30);
- g.stroke();
+  score+=1;
 
- g.strokeStyle='#28734a';
- g.lineWidth=6;
- g.stroke();
-
- for(let i=0;i<8;i++){
-  let x=i*W/7;
-  g.fillStyle=i%2?'#e9c46a':'#c8343c';
-  g.beginPath();
-  g.arc(x,45+Math.sin(i)*15,5,0,6.28);
-  g.fill();
- }
-}
-
-function platform(p){
- let y=p.y-cameraY;
- let colors=['#b82d38','#287348','#c43a40','#3c8051'];
-
- g.fillStyle=colors[p.type];
- g.beginPath();
- g.roundRect(p.x-p.w/2,y-p.h/2,p.w,p.h,7);
- g.fill();
-
- g.strokeStyle='#f3d58a';
- g.lineWidth=2;
- g.stroke();
-
- g.font='21px serif';
- g.textAlign='center';
-
- if(p.type===1)g.fillText('🎄',p.x,y+7);
- else if(p.type===2)g.fillText('🎁',p.x,y+7);
- else if(p.type===3)g.fillText('🔔',p.x,y+7);
- else g.fillText('🎀',p.x,y+7);
-}
-
-function hero(){
- let y=player.y-cameraY;
-
- g.fillStyle='#f8e6c4';
- g.beginPath();
- g.arc(player.x,y,16,0,6.28);
- g.fill();
-
- g.strokeStyle='#c62f3a';
- g.lineWidth=4;
- g.stroke();
-
- g.fillStyle='#c62f3a';
- g.beginPath();
- g.moveTo(player.x-15,y-7);
- g.lineTo(player.x,y-28);
- g.lineTo(player.x+15,y-7);
- g.closePath();
- g.fill();
-
- g.fillStyle='#214a32';
- g.beginPath();
- g.arc(player.x-5,y-1,2.5,0,6.28);
- g.arc(player.x+5,y-1,2.5,0,6.28);
- g.fill();
-}
-
-function paint(){
- bg();
- if(platforms)platforms.forEach(platform);
- if(player)hero();
-}
-
-function launch(){
- if(!running||!player.ground)return;
-
- target=score+1;
-
- if(!platforms[target]){
-  let last=platforms[platforms.length-1];
-  platforms.push({
-   x:Math.max(60,Math.min(W-60,last.x+(Math.random()>.5?1:-1)*(W*.2))),
-   y:last.y-H*.08,
-   w:68,
-   h:22,
-   type:1+Math.floor(Math.random()*3)
-  });
- }
-
- let p=platforms[target];
- let dx=p.x-player.x;
- let dy=p.y-player.y;
- let flight=36+charge*18;
-
- player.vx=dx/flight;
- player.vy=(dy-.5*.48*flight*flight)/flight;
- player.ground=false;
- charging=false;
- charge=0;
-}
-
-function tick(){
- if(!running)return;
-
- if(charging)charge=Math.min(charge+.014,1);
-
- if(!player.ground){
-  let oldY=player.y;
-
-  player.x+=player.vx;
-  player.y+=player.vy;
-  player.vy+=.48;
-
-  let p=platforms[target];
-
-  if(player.vy>0&&
-     oldY+16<=p.y-p.h/2&&
-     player.y+16>=p.y-p.h/2&&
-     player.x>p.x-p.w/2-8&&
-     player.x<p.x+p.w/2+8){
-
-   player.y=p.y-16;
-   player.ground=true;
-   score++;
-   scoreBox.textContent=score;
-
-   tip.textContent=score%5===0?
-   '🎁 圣诞连跳！继续加油':
-   '按住蓄力，跳向下一个平台';
+  if(centerHit){
+    combo++;
+    score+=combo+1;
+    showHint("🎯 中心命中！连击 x"+combo+"！");
+  }else{
+    combo=0;
+    showHint("🎁 落地成功！");
   }
 
-  if(player.y-cameraY>H+40||
-     player.x<-25||
-     player.x>W+25){
-
-   running=false;
-   document.getElementById('end').classList.remove('hide');
-   document.getElementById('result').textContent=
-   '你跳了 '+score+' 分！再挑战一次吧 🎄';
-  }
-
-  if(player.y-cameraY<H*.42){
-   cameraY-=H*.42-(player.y-cameraY);
-  }
- }
-
- paint();
-
- if(running)requestAnimationFrame(tick);
+  scoreEl.textContent=score;
+  comboEl.textContent=combo;
 }
 
-c.addEventListener('pointerdown',e=>{
- if(running&&player.ground){
-  e.preventDefault();
+function showHint(text){
+  document.getElementById("hint").textContent=text;
+}
+
+function jump(){
+  if(!running || gameOver || velocityY!==0)return;
+
+  const power=6+charge/100*11;
+  velocityY=-power;
+  velocityX=(Math.random()-.5)*2.2;
+  charge=0;
+  chargeFill.style.width="0%";
+}
+
+function startCharge(){
+  if(!running || gameOver || velocityY!==0)return;
   charging=true;
   charge=0;
- }
+}
+
+function updateCharge(){
+  if(charging){
+    charge=Math.min(maxCharge,charge+1.3);
+    chargeFill.style.width=charge+"%";
+  }
+  requestAnimationFrame(updateCharge);
+}
+
+function endCharge(){
+  if(!charging)return;
+  charging=false;
+  jump();
+}
+
+function endGame(){
+  running=false;
+  gameOver=true;
+  overlay.classList.remove("hidden");
+  overlay.querySelector(".panel").innerHTML=`
+    <h1>🎄 游戏结束 🎄</h1>
+    <p>最终得分：${score}</p>
+    <p>圣诞快乐，胡贝玲！❤️</p>
+    <button id="restartBtn">再玩一次</button>
+  `;
+  document.getElementById("restartBtn").onclick=resetGame;
+}
+
+game.addEventListener("pointerdown",e=>{
+  if(!running)return;
+  e.preventDefault();
+  startCharge();
 });
 
-c.addEventListener('pointerup',e=>{
- if(charging)launch();
+game.addEventListener("pointerup",e=>{
+  e.preventDefault();
+  endCharge();
 });
 
-c.addEventListener('pointercancel',()=>{
- if(charging)launch();
-});
+game.addEventListener("pointercancel",endCharge);
 
-document.getElementById('go').onclick=fresh;
-document.getElementById('again').onclick=fresh;
+startBtn.onclick=resetGame;
 
-addEventListener('resize',size);
+for(let i=0;i<30;i++){
+  const snow=document.createElement("div");
+  snow.className="snow";
+  snow.textContent="❄";
+  snow.style.left=Math.random()*100+"%";
+  snow.style.animationDuration=(4+Math.random()*7)+"s";
+  snow.style.animationDelay=(-Math.random()*10)+"s";
+  snow.style.fontSize=(10+Math.random()*20)+"px";
+  game.appendChild(snow);
+}
 
-size();
-paint();
-
+updateCharge();
 </script>
+</div>
 </body>
 </html>
